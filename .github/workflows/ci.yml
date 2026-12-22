@@ -1,4 +1,4 @@
-﻿name: CI
+name: CI
 
 on:
   push:
@@ -27,27 +27,21 @@ services:
 steps:
   - uses: actions/checkout@v4
 
-  - name: Node 20
-    uses: actions/setup-node@v4
-    with:
-      node-version: 20
-      cache: npm
-
-  - name: Зависимости
+  - name: Install deps
     run: npm ci
 
-  - name: Линт (если настроен)
+  - name: Lint
     run: npm run lint --if-present
 
-  - name: Тесты (если настроены)
+  - name: Tests
     run: npm test --if-present
 
-  - name: Миграции
+  - name: Migrations
     env:
       DATABASE_URL: postgres://game:gamepass@localhost:5432/homealone
     run: npm run migrate --if-present
 
-  - name: Smoke-тест: сервер отвечает
+  - name: Smoke test
     env:
       DATABASE_URL: postgres://game:gamepass@localhost:5432/homealone
       JWT_SECRET: ci-secret
@@ -58,5 +52,5 @@ steps:
         curl -sf http://localhost:3000/api/health && exit 0
         sleep 1
       done
-      echo "Сервер не ответил на /api/health за 20 секунд"
+      echo "Server did not respond to /api/health within 20 seconds"
       exit 1
