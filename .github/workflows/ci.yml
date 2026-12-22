@@ -7,50 +7,49 @@ on:
 
 jobs:
   test:
-runs-on: ubuntu-latest
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: game
+          POSTGRES_PASSWORD: gamepass
+          POSTGRES_DB: homealone
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U game"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
 
-services:
-  postgres:
-    image: postgres:16-alpine
-    env:
-      POSTGRES_USER: game
-      POSTGRES_PASSWORD: gamepass
-      POSTGRES_DB: homealone
-    ports:
-      - 5432:5432
-    options: >-
-      --health-cmd "pg_isready -U game"
-      --health-interval 5s
-      --health-timeout 3s
-      --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
 
-steps:
-  - uses: actions/checkout@v4
+      - name: Install deps
+        run: npm ci
 
-  - name: Install deps
-    run: npm ci
+      - name: Lint
+        run: npm run lint --if-present
 
-  - name: Lint
-    run: npm run lint --if-present
+      - name: Tests
+        run: npm test --if-present
 
-  - name: Tests
-    run: npm test --if-present
+      - name: Migrations
+        env:
+          DATABASE_URL: postgres://game:gamepass@localhost:5432/homealone
+        run: npm run migrate --if-present
 
-  - name: Migrations
-    env:
-      DATABASE_URL: postgres://game:gamepass@localhost:5432/homealone
-    run: npm run migrate --if-present
-
-  - name: Smoke test
-    env:
-      DATABASE_URL: postgres://game:gamepass@localhost:5432/homealone
-      JWT_SECRET: ci-secret
-      PORT: 3000
-    run: |
-      node src/server.js &
-      for i in $(seq 1 20); do
-        curl -sf http://localhost:3000/api/health && exit 0
-        sleep 1
-      done
-      echo "Server did not respond to /api/health within 20 seconds"
-      exit 1
+      - name: Smoke test
+        env:
+          DATABASE_URL: postgres://game:gamepass@localhost:5432/homealone
+          JWT_SECRET: ci-secret
+          PORT: 3000
+        run: |
+          node src/server.js &
+          for i in $(seq 1 20); do
+            curl -sf http://localhost:3000/api/health && exit 0
+            sleep 1
+          done
+          echo "Server did not respond to /api/health within 20 seconds"
+          exit 1
