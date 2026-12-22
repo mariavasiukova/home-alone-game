@@ -1,0 +1,31 @@
+services:
+  db:
+image: postgres:16-alpine
+container_name: homealone-db
+environment:
+  POSTGRES_USER: game
+  POSTGRES_PASSWORD: gamepass
+  POSTGRES_DB: homealone
+volumes:
+  - pgdata:/var/lib/postgresql/data
+healthcheck:
+  test: ["CMD-SHELL", "pg_isready -U game -d homealone"]
+  interval: 5s
+  timeout: 3s
+  retries: 10
+
+  server:
+build: .
+container_name: homealone-server
+ports:
+  - "3000:3000"
+environment:
+  DATABASE_URL: postgres://game:gamepass@db:5432/homealone
+  JWT_SECRET: change-me-in-production
+  NODE_ENV: production
+depends_on:
+  db:
+    condition: service_healthy
+
+volumes:
+  pgdata:

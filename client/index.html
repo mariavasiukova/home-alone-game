@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Один дома: Новогодний переполох</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Rubik:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <!-- Авторизация -->
+    <section id="screen-auth" class="screen active">
+        <div class="auth-card">
+            <h1>Один дома:<br>Новогодний переполох</h1>
+            <p class="auth-sub">Помогите Кевину защитить дом</p>
+            <div class="auth-tabs">
+                <button id="tab-login" class="tab active">Вход</button>
+                <button id="tab-register" class="tab">Регистрация</button>
+            </div>
+            <form id="form-login">
+                <input id="login-login" placeholder="Логин или email" required>
+                <input id="login-password" type="password" placeholder="Пароль" required>
+                <button type="submit">Войти</button>
+            </form>
+            <form id="form-register" hidden>
+                <input id="reg-login" placeholder="Логин (3–20 символов)" required>
+                <input id="reg-email" type="email" placeholder="Email" required>
+                <input id="reg-password" type="password" placeholder="Пароль (мин. 8 символов)" required>
+                <button type="submit">Зарегистрироваться</button>
+            </form>
+            <p id="auth-message" class="message"></p>
+        </div>
+    </section>
+
+    <!-- Правила -->
+    <section id="screen-rules" class="screen">
+        <div class="rules-card">
+            <h2>Как играть</h2>
+            <ol>
+                <li>Грабители пробираются к дому Кевина. Наверху экрана читайте, <b>что делают Кевин и грабители</b> на
+                    этом уровне.</li>
+                <li>Нажмите на <b>подсвеченный уровень слева</b> — только тогда пойдёт таймер и откроются карточки.</li>
+                <li>Открывайте по две карточки: одинаковые — <b>останутся открытыми</b>. Не совпали — закроются,
+                    пробуйте снова.</li>
+                <li>Соберите <b>все пары до конца таймера</b> — Кевин применит ловушку. Дальше вы перейдёте по кнопке
+                    <b>«Дальше»</b> — торопиться некуда.
+                </li>
+                <li>Время вышло — грабители прорвались. Уровень начнётся заново, но пройденное не пропадёт.</li>
+                <li>Пройдите все 6 уровней — дворник Марли вызовет полицию. Победа!</li>
+            </ol>
+            <button id="btn-start-game">Играть</button>
+        </div>
+    </section>
+
+    <!-- Игровое поле -->
+    <section id="screen-game" class="screen">
+        <header class="game-header">
+            <div class="game-title">Один дома: Новогодний переполох</div>
+            <button id="btn-profile" title="Профиль и рекорды">К</button>
+        </header>
+
+        <div id="story-dialog" class="story-banner">
+            <div class="story-line"><span class="who kevin">Кевин</span><span id="story-kevin">—</span></div>
+            <div class="story-line"><span class="who bandits">Грабители</span><span id="story-bandits">—</span></div>
+            <button id="btn-next" class="btn-next" hidden>Дальше</button>
+        </div>
+
+        <div class="game-layout">
+            <!-- Уровни слева -->
+            <aside class="left-panel">
+                <div class="panel-label">Время уровня</div>
+                <div id="timer" class="timer">— с</div>
+                <div class="panel-label">Уровни</div>
+                <ul id="levels"></ul>
+                <button id="btn-logout">Выйти</button>
+            </aside>
+
+            <!-- Игра в центре -->
+            <main class="center-panel">
+                <div class="panel-label center">Найдите все пары</div>
+                <div id="memory-grid" hidden></div>
+            </main>
+
+            <!-- Карта справа -->
+            <aside class="right-panel">
+                <div class="panel-label">Карта дома</div>
+                <svg id="house-map" viewBox="0 0 100 78" preserveAspectRatio="xMidYMid meet">
+                    <defs>
+                        <clipPath id="roundClip">
+                            <circle r="3.8" cx="0" cy="0" />
+                        </clipPath>
+                        <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0" stop-color="#182948" />
+                            <stop offset="1" stop-color="#31456e" />
+                        </linearGradient>
+                        <radialGradient id="warmGlow" cx="0.5" cy="0.5" r="0.5">
+                            <stop offset="0" stop-color="#ffd97a" stop-opacity=".4" />
+                            <stop offset="1" stop-color="#ffd97a" stop-opacity="0" />
+                        </radialGradient>
+                    </defs>
+
+                    <!-- Небо -->
+                    <rect x="0" y="0" width="100" height="70" fill="url(#nightSky)" />
+                    <circle cx="88" cy="8" r="3" fill="#f4e9c8" opacity=".9" />
+                    <circle cx="90.5" cy="7" r="2.6" fill="#182948" />
+                    <g fill="#fff">
+                        <circle cx="12" cy="6" r="0.5" />
+                        <circle cx="30" cy="12" r="0.5" />
+                        <circle cx="44" cy="4" r="0.5" />
+                        <circle cx="20" cy="22" r="0.5" />
+                        <circle cx="6" cy="34" r="0.5" />
+                        <circle cx="36" cy="28" r="0.5" />
+                        <circle cx="8" cy="16" r="0.5" />
+                        <circle cx="42" cy="18" r="0.5" />
+                        <circle cx="15" cy="26" r="0.4" />
+                        <circle cx="26" cy="5" r="0.4" />
+                    </g>
+
+                    <!-- Улица -->
+                    <rect x="0" y="70" width="100" height="8" fill="#5d5d63" />
+                    <rect x="0" y="73.6" width="100" height="0.8" fill="#e8e4da" opacity=".5" />
+                    <text x="4" y="76.6" font-size="2.6" fill="#dcdcdc" font-weight="bold">Улица</text>
+
+                    <!-- Двор: снег -->
+                    <rect x="2" y="32" width="46" height="37" fill="#e9eef4" rx="2" />
+                    <rect x="2" y="32" width="46" height="37" fill="none" stroke="#c3ced9" stroke-width="0.4" rx="2" />
+                    <text x="5" y="37" font-size="3" fill="#7d8ea1" font-weight="bold">Двор</text>
+
+                    <!-- Забор по периметру двора -->
+                    <g stroke="#9a7c46" stroke-width="0.7">
+                        <line x1="2" y1="31.4" x2="48" y2="31.4" />
+                        <line x1="2" y1="69.6" x2="48" y2="69.6" />
+                        <line x1="2.4" y1="31.4" x2="2.4" y2="69.6" />
+                    </g>
+                    <g fill="#9a7c46">
+                        <rect x="4" y="30.4" width="1.2" height="2.4" rx="0.3" />
+                        <rect x="12" y="30.4" width="1.2" height="2.4" rx="0.3" />
+                        <rect x="20" y="30.4" width="1.2" height="2.4" rx="0.3" />
+                        <rect x="28" y="30.4" width="1.2" height="2.4" rx="0.3" />
+                        <rect x="36" y="30.4" width="1.2" height="2.4" rx="0.3" />
+                        <rect x="44" y="30.4" width="1.2" height="2.4" rx="0.3" />
+                    </g>
+
+                    <!-- дорожка со следами -->
+                    <path d="M 20 69 L 21.5 52 Q 22 46 30 43.5" fill="none" stroke="#d3dce5" stroke-width="2.6"
+                        stroke-linecap="round" />
+                    <g fill="#b9c6d3">
+                        <ellipse cx="20.6" cy="66" rx="0.5" ry="0.9" />
+                        <ellipse cx="22.4" cy="63" rx="0.5" ry="0.9" />
+                        <ellipse cx="21.2" cy="60" rx="0.5" ry="0.9" />
+                        <ellipse cx="22.8" cy="57" rx="0.5" ry="0.9" />
+                        <ellipse cx="22" cy="54" rx="0.5" ry="0.9" />
+                        <ellipse cx="24.5" cy="50" rx="0.5" ry="0.9" />
+                        <ellipse cx="27.5" cy="46.5" rx="0.5" ry="0.9" />
+                    </g>
+
+                    <!-- сугробы -->
+                    <ellipse cx="12" cy="46" rx="4" ry="1.6" fill="#fff" opacity=".85" />
+                    <ellipse cx="40" cy="65" rx="5" ry="1.8" fill="#fff" opacity=".85" />
+                    <ellipse cx="36" cy="40" rx="3.4" ry="1.4" fill="#fff" opacity=".7" />
+                    <!-- ели во дворе -->
+                    <g>
+                        <polygon points="44,34 42.6,38 45.4,38" fill="#2e7d32" />
+                        <polygon points="44,36 42.2,40 45.8,40" fill="#388e3c" />
+                        <rect x="43.5" y="40" width="1" height="1.2" fill="#795548" />
+                    </g>
+                    <g>
+                        <polygon points="6,38 4.6,42 7.4,42" fill="#2e7d32" />
+                        <polygon points="6,40 4.2,44 7.8,44" fill="#388e3c" />
+                        <rect x="5.5" y="44" width="1" height="1.2" fill="#795548" />
+                    </g>
+                    <!-- снеговик -->
+                    <circle cx="8" cy="63" r="2.2" fill="#fff" stroke="#c9d4de" stroke-width="0.3" />
+                    <circle cx="8" cy="58.8" r="1.6" fill="#fff" stroke="#c9d4de" stroke-width="0.3" />
+                    <circle cx="7.5" cy="58.4" r="0.2" fill="#333" />
+                    <circle cx="8.5" cy="58.4" r="0.2" fill="#333" />
+                    <path d="M 8 59.2 L 8 59.9" stroke="#c0392b" stroke-width="0.35" />
+                    <rect x="6.2" y="57.2" width="3.6" height="0.7" rx="0.3" fill="#c0392b" />
+                    <!-- фонарь -->
+                    <line x1="42" y1="42" x2="42" y2="53" stroke="#3a3f46" stroke-width="0.7" />
+                    <circle cx="42" cy="41.4" r="1.3" fill="#f7e08a" />
+                    <circle cx="42" cy="41.4" r="2.6" fill="#f7e08a" opacity=".28" />
+                    <!-- почтовый ящик -->
+                    <rect x="23.5" y="65.5" width="0.8" height="3.5" fill="#7c4a1e" />
+                    <rect x="22.4" y="64" width="3.2" height="2" rx="0.5" fill="#b5493a" />
+                    <rect x="23.6" y="64.6" width="0.7" height="0.7" fill="#f7e08a" />
+
+                    <!-- ЛЁД: появляется только после уровня 1 -->
+                    <g id="ice-rink" style="opacity:0; transition: opacity .8s ease;">
+                        <ellipse cx="24" cy="57" rx="15" ry="8.5" fill="#c6e4f2" />
+                        <ellipse cx="24" cy="57" rx="15" ry="8.5" fill="none" stroke="#8fc3d8" stroke-width="0.7" />
+                        <path d="M 13 56.5 Q 24 53.5 35 57" fill="none" stroke="#fff" stroke-width="0.8" opacity=".7" />
+                    </g>
+
+                    <!-- Крыльцо -->
+                    <rect x="47.5" y="39.5" width="3.5" height="7" fill="#b9955e" />
+                    <rect x="47.5" y="39.5" width="3.5" height="1.6" fill="#a07f4c" />
+
+                    <!-- Дом -->
+                    <rect x="54.4" y="4.4" width="45" height="66" rx="2" fill="#000" opacity=".28" />
+                    <rect x="52" y="2" width="45" height="66" rx="2" fill="#f6ead2" stroke="#8f7040"
+                        stroke-width="2.2" />
+                    <rect x="53.4" y="3.4" width="42.2" height="63.2" rx="1.4" fill="none" stroke="#c9ad7e"
+                        stroke-width="0.5" />
+                    <!-- гирлянда по верхней стене дома -->
+                    <g>
+                        <circle cx="56" cy="3.1" r="0.4" fill="#e74c3c" />
+                        <circle cx="60" cy="3.4" r="0.4" fill="#e2b007" />
+                        <circle cx="64" cy="3.1" r="0.4" fill="#2b6cb0" />
+                        <circle cx="68" cy="3.4" r="0.4" fill="#2e8b57" />
+                        <circle cx="72" cy="3.1" r="0.4" fill="#e74c3c" />
+                        <circle cx="76" cy="3.4" r="0.4" fill="#e2b007" />
+                        <circle cx="80" cy="3.1" r="0.4" fill="#2b6cb0" />
+                        <circle cx="84" cy="3.4" r="0.4" fill="#2e8b57" />
+                        <circle cx="88" cy="3.1" r="0.4" fill="#e74c3c" />
+                        <circle cx="92" cy="3.4" r="0.4" fill="#e2b007" />
+                    </g>
+                    <!-- труба с дымом -->
+                    <rect x="90" y="4" width="4" height="6" fill="#8d5a3b" />
+                    <rect x="90" y="4" width="4" height="1.2" fill="#6f4529" />
+                    <circle cx="92" cy="2.2" r="1" fill="#e6e6e6" opacity=".5" />
+                    <circle cx="93.2" cy="0.8" r="1.4" fill="#e6e6e6" opacity=".35" />
+
+                    <!-- тёплое свечение окон -->
+                    <ellipse cx="64" cy="26" rx="9" ry="5" fill="url(#warmGlow)" />
+                    <ellipse cx="86" cy="26" rx="9" ry="5" fill="url(#warmGlow)" />
+
+                    <!-- Кухня -->
+                    <rect x="54" y="4" width="20" height="22" rx="1.5" fill="#fbf3df" stroke="#c9b078"
+                        stroke-width="0.5" />
+                    <text x="55.2" y="7.6" font-size="2.8" fill="#8a6d3b" font-weight="bold">Кухня</text>
+                    <!-- подвесные шкафчики -->
+                    <rect x="54.6" y="8.2" width="6.5" height="2.4" rx="0.4" fill="#d8c9a3" stroke="#b19a6b"
+                        stroke-width="0.3" />
+                    <line x1="57.8" y1="8.2" x2="57.8" y2="10.6" stroke="#b19a6b" stroke-width="0.3" />
+                    <!-- холодильник -->
+                    <rect x="69.5" y="5.5" width="3.8" height="6.5" rx="0.6" fill="#d7dee3" stroke="#9fb0ba"
+                        stroke-width="0.4" />
+                    <line x1="69.5" y1="8" x2="73.3" y2="8" stroke="#9fb0ba" stroke-width="0.3" />
+                    <!-- стол со стульями -->
+                    <rect x="60" y="15" width="8" height="5.5" fill="#d8c9a3" stroke="#b19a6b" stroke-width="0.4"
+                        rx="0.8" />
+                    <rect x="58.5" y="16" width="1.6" height="3.5" rx="0.5" fill="#b19a6b" />
+                    <rect x="68" y="16" width="1.6" height="3.5" rx="0.5" fill="#b19a6b" />
+                    <ellipse cx="64" cy="21.8" rx="4.4" ry="1" fill="#000" opacity=".08" />
+                    <!-- плита -->
+                    <rect x="55" y="20" width="4.5" height="4" rx="0.6" fill="#d9d9d9" stroke="#9a9a9a"
+                        stroke-width="0.4" />
+                    <circle cx="56.2" cy="21.4" r="0.7" fill="#777" />
+                    <circle cx="58.3" cy="22.6" r="0.7" fill="#777" />
+                    <!-- раковина -->
+                    <rect x="68" y="20" width="4.5" height="3.5" rx="0.8" fill="#c9d6de" stroke="#8fa8b5"
+                        stroke-width="0.4" />
+                    <!-- окно кухни -->
+                    <rect x="62" y="3.4" width="6" height="1.6" fill="#9ec9e8" stroke="#5b8fb5" stroke-width="0.3" />
+
+                    <!-- ЁЛКА: левый угол кухни -->
+                    <g id="xmas-tree" transform="translate(0,0)" style="transition: transform .9s ease;">
+                        <ellipse cx="63.5" cy="13.4" rx="3.4" ry="1" fill="#000" opacity=".12" />
+                        <polygon points="63.5,13.4 61.1,17.4 65.9,17.4" fill="#2e7d32" />
+                        <polygon points="63.5,10.6 60.9,15.2 66.1,15.2" fill="#388e3c" />
+                        <polygon points="63.5,7.8 60.7,13 66.3,13" fill="#43a047" />
+                        <rect x="62.8" y="17.4" width="1.4" height="1.7" fill="#795548" />
+                        <path d="M 61.9 9.5 L 65.1 9.5 M 61.4 12 L 65.6 12 M 61.7 14.6 L 65.3 14.6" stroke="#e2b007"
+                            stroke-width="0.4" stroke-dasharray="0.8 0.9" />
+                        <circle cx="63.5" cy="11" r="0.5" fill="#c0392b" />
+                        <circle cx="62.4" cy="13.8" r="0.5" fill="#2b6cb0" />
+                        <circle cx="64.7" cy="15.6" r="0.5" fill="#c0392b" />
+                        <circle cx="63.5" cy="7.4" r="0.6" fill="#e2b007" />
+                    </g>
+
+                    <!-- Спальня -->
+                    <rect x="76" y="4" width="19" height="22" rx="1.5" fill="#f6ecdb" stroke="#c9b078"
+                        stroke-width="0.5" />
+                    <text x="77.2" y="7.6" font-size="2.8" fill="#8a6d3b" font-weight="bold">Спальня</text>
+                    <ellipse cx="85" cy="17.5" rx="7" ry="1.2" fill="#000" opacity=".08" />
+                    <rect x="78.5" y="10" width="13" height="7" rx="1.4" fill="#e8d5b5" stroke="#a68a4f"
+                        stroke-width="0.5" />
+                    <rect x="78.5" y="10" width="4" height="7" rx="1.4" fill="#c8a97b" />
+                    <rect x="82.5" y="10.8" width="8.4" height="2" rx="0.8" fill="#fffdf6" />
+                    <!-- тумбочка с ночником -->
+                    <rect x="78.5" y="18.5" width="3" height="2.6" rx="0.4" fill="#c8a97b" stroke="#a68a4f"
+                        stroke-width="0.3" />
+                    <circle cx="80" cy="18.2" r="0.8" fill="#f7e08a" />
+                    <circle cx="80" cy="18.2" r="1.6" fill="#f7e08a" opacity=".3" />
+                    <ellipse cx="86" cy="21.5" rx="4.5" ry="1.7" fill="#d9b8a0" opacity=".8" />
+                    <!-- окно спальни -->
+                    <rect x="85" y="3.4" width="6" height="1.6" fill="#9ec9e8" stroke="#5b8fb5" stroke-width="0.3" />
+
+                    <!-- Гостиная -->
+                    <rect x="54" y="28" width="41" height="40" rx="1.5" fill="#fbf3df" stroke="#c9b078"
+                        stroke-width="0.5" />
+                    <text x="55.2" y="31.6" font-size="2.8" fill="#8a6d3b" font-weight="bold">Гостиная</text>
+                    <ellipse cx="74" cy="54" rx="9" ry="1.4" fill="#000" opacity=".08" />
+                    <!-- ковёр с узором -->
+                    <rect x="66" y="42" width="16" height="11" rx="2.5" fill="#b5493a" opacity=".9" />
+                    <rect x="67.4" y="43.4" width="13.2" height="8.2" rx="2" fill="none" stroke="#e8c98f"
+                        stroke-width="0.5" />
+                    <circle cx="74" cy="47.5" r="2.2" fill="none" stroke="#e8c98f" stroke-width="0.4" />
+                    <!-- диван -->
+                    <ellipse cx="90.5" cy="53.5" rx="3.6" ry="1" fill="#000" opacity=".12" />
+                    <rect x="87.5" y="40" width="6" height="13" rx="1.2" fill="#a4643f" />
+                    <rect x="88.4" y="41" width="4.2" height="11" rx="0.8" fill="#b5714f" />
+                    <rect x="88.9" y="42" width="3.2" height="3" rx="0.6" fill="#8a5436" />
+                    <rect x="88.9" y="46.5" width="3.2" height="3" rx="0.6" fill="#8a5436" />
+                    <!-- камин -->
+                    <rect x="56" y="56" width="8" height="4" rx="0.8" fill="#8d5a3b" />
+                    <rect x="57.2" y="56.8" width="5.6" height="2.4" rx="0.4" fill="#3b2a1d" />
+                    <circle cx="60" cy="58.2" r="0.9" fill="#e8842c" />
+                    <path d="M 59.6 58.4 Q 60 57.6 60.4 58.4" stroke="#f7c873" stroke-width="0.4" fill="none" />
+                    <circle cx="60" cy="58.2" r="2.2" fill="#e8842c" opacity=".18" />
+                    <!-- книжная полка -->
+                    <rect x="56" y="34" width="10" height="4" rx="0.6" fill="#a4643f" />
+                    <rect x="57" y="34.8" width="1.4" height="2.4" fill="#c0392b" />
+                    <rect x="59" y="34.8" width="1.4" height="2.4" fill="#2b6cb0" />
+                    <rect x="61" y="34.8" width="1.4" height="2.4" fill="#2e8b57" />
+                    <rect x="63" y="34.8" width="1.4" height="2.4" fill="#e2b007" />
+                    <!-- торшер -->
+                    <line x1="86" y1="62" x2="86" y2="54" stroke="#3a3f46" stroke-width="0.5" />
+                    <path d="M 84.4 54 L 87.6 54 L 86.8 51.6 L 85.2 51.6 Z" fill="#f0d078" />
+                    <circle cx="86" cy="53" r="1.8" fill="#f7e08a" opacity=".3" />
+                    <!-- журнальный столик -->
+                    <circle cx="74" cy="62" r="2.4" fill="#d8c9a3" stroke="#b19a6b" stroke-width="0.4" />
+
+                    <!-- Двери: створки и дуги открывания -->
+                    <rect x="74.4" y="13" width="1.6" height="5" fill="#8a5a2b" />
+                    <path d="M 74.4 18 A 5 5 0 0 1 79.4 13" fill="none" stroke="#b9955e" stroke-width="0.45" />
+                    <rect x="68" y="25" width="5" height="1.8" fill="#8a5a2b" />
+                    <path d="M 68 26.8 A 5 5 0 0 1 68 22.2" fill="none" stroke="#b9955e" stroke-width="0.45"
+                        transform="rotate(180 70.5 25.9)" />
+                    <rect x="50.8" y="40" width="2" height="6" fill="#8a5a2b" />
+                    <path d="M 52.8 46 A 6 6 0 0 1 58.8 40" fill="none" stroke="#b9955e" stroke-width="0.5" />
+
+                    <!-- Окно гостиной -->
+                    <rect x="51.2" y="52" width="1.4" height="5.5" fill="#9ec9e8" stroke="#5b8fb5" stroke-width="0.4" />
+
+                    <!-- Персонажи: круглые фото, поверх всего -->
+                    <g id="marker-kevin" class="marker">
+                        <circle r="3.8" fill="#2b6cb0" stroke="#fff" stroke-width="0.7" />
+                        <image href="img/kevin.png" x="-3.8" y="-3.8" width="7.6" height="7.6"
+                            clip-path="url(#roundClip)" preserveAspectRatio="xMidYMid slice" style="opacity:0" />
+                    </g>
+                    <g id="marker-bandits" class="marker">
+                        <circle r="3.8" fill="#c0392b" stroke="#fff" stroke-width="0.7" />
+                        <image href="img/bandit.png" x="-3.8" y="-3.8" width="7.6" height="7.6"
+                            clip-path="url(#roundClip)" preserveAspectRatio="xMidYMid slice" style="opacity:0" />
+                    </g>
+                </svg>
+            </aside>
+        </div>
+    </section>
+
+    <!-- Проигрыш -->
+    <section id="screen-defeat" class="screen">
+        <div class="final-card defeat">
+            <h1>Грабители прорвались к Кевину</h1>
+            <p>Время вышло. Но это не конец — Кевин готов снова!</p>
+            <button id="btn-retry">Попробовать снова</button>
+            <button id="btn-defeat-menu">В меню</button>
+        </div>
+    </section>
+
+    <!-- Финал -->
+    <section id="screen-final" class="screen">
+        <div class="final-card win">
+            <h1>Победа!</h1>
+            <p>Дворник Марли вызвал полицию — грабителей забрали.<br>Кевин на кровати счастливо ест мороженое.</p>
+            <button id="btn-final-profile">Мои рекорды</button>
+            <button class="btn-restart">Пройти заново</button>
+        </div>
+    </section>
+
+    <!-- Профиль -->
+    <section id="screen-profile" class="screen">
+        <div class="profile-page">
+            <div class="profile-head">
+                <div id="profile-avatar" class="profile-avatar">К</div>
+                <div class="profile-head-info">
+                    <h2 id="profile-name">—</h2>
+                    <div id="profile-email" class="profile-email">—</div>
+                </div>
+            </div>
+            <div class="profile-stats" id="profile-stats"></div>
+            <div class="profile-columns">
+                <div class="profile-block">
+                    <h3>Мои результаты</h3>
+                    <table id="my-scores"></table>
+                </div>
+                <div class="profile-block">
+                    <h3>Топ-10 игроков</h3>
+                    <select id="lb-level"></select>
+                    <table id="lb-table"></table>
+                </div>
+            </div>
+            <div class="profile-buttons">
+                <button id="btn-to-game">К игре</button>
+                <button class="btn-restart">Пройти заново</button>
+            </div>
+        </div>
+    </section>
+
+    <script src="api.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>

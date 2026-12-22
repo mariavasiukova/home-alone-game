@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+branches: [main]
+  pull_request:
+
+jobs:
+  test:
+runs-on: ubuntu-latest
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    env:
+      POSTGRES_USER: game
+      POSTGRES_PASSWORD: gamepass
+      POSTGRES_DB: homealone
+    ports:
+      - 5432:5432
+    options: >-
+      --health-cmd "pg_isready -U game"
+      --health-interval 5s
+      --health-timeout 3s
+      --health-retries 10
+
+steps:
+  - uses: actions/checkout@v4
+
+  - name: Node 20
+    uses: actions/setup-node@v4
+    with:
+      node-version: 20
+      cache: npm
+
+  - name: Зависимости
+    run: npm ci
+
+  - name: Линт (если настроен)
+    run: npm run lint --if-present
+
+  - name: Тесты (если настроены)
+    run: npm test --if-present
+
+  - name: Миграции
+    env:
+      DATABASE_URL: postgres://game:gamepass@localhost:5432/homealone
+    run: npm run migrate --if-present
+
+  - name: Smoke-тест: сервер отвечает
+    env:
+      DATABASE_URL: postgres://game:gamepass@localhost:5432/homealone
+      JWT_SECRET: ci-secret
+      PORT: 3000
+    run: |
+      node src/server.js &
+      for i in $(seq 1 20); do
+        curl -sf http://localhost:3000/api/health && exit 0
+        sleep 1
+      done
+      echo "Сервер не ответил на /api/health за 20 секунд"
+      exit 1
